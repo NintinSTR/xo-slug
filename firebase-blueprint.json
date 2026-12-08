@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "A player's best verified full-campaign speedrun (Levels 1-6 in order) for a specific difficulty mode.",
+      "type": "object",
+      "properties": {
+        "playerId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Random persistent player identifier stored in localStorage."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[a-zA-Z0-9 ]+$",
+          "description": "Player display name (1-16 chars, letters, numbers, and spaces)."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["EASY", "NORMAL", "HARD"],
+          "description": "Campaign difficulty mode."
+        },
+        "totalTimeMs": {
+          "type": "integer",
+          "description": "Total campaign completion time in milliseconds (minimum 180000ms = 3 minutes)."
+        },
+        "levelTimesMs": {
+          "type": "array",
+          "description": "Six per-level completion times in milliseconds for Levels 1 through 6 (each minimum 20000ms = 20 seconds)."
+        },
+        "enemiesDestroyed": {
+          "type": "integer",
+          "description": "Total enemies destroyed during the full campaign run."
+        },
+        "bossesDestroyed": {
+          "type": "integer",
+          "description": "Total mini-bosses and sector bosses destroyed during the run."
+        },
+        "ammoFired": {
+          "type": "integer",
+          "description": "Total shots fired during the run."
+        },
+        "bombsUsed": {
+          "type": "integer",
+          "description": "Total grenades/bombs used during the run."
+        },
+        "livesLost": {
+          "type": "integer",
+          "description": "Total lives lost during the run."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "UTC date string (YYYY-MM-DD) when the run was completed."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of record creation or personal-best update."
+        }
+      },
+      "required": [
+        "playerId",
+        "name",
+        "mode",
+        "totalTimeMs",
+        "levelTimesMs",
+        "enemiesDestroyed",
+        "bossesDestroyed",
+        "ammoFired",
+        "bombsUsed",
+        "livesLost",
+        "date",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leaderboards/{mode}/entries/{playerId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Global XO Slug campaign leaderboard partitioned by mode (EASY, NORMAL, HARD). Stores one personal best per playerId per mode with single-field indexing on totalTimeMs."
+    }
+  }
+}
